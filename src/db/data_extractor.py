@@ -9,6 +9,6 @@ class Read_Data_base:
         p = Path(self.PATH)
         FILES_CONTENT = {}
         for i in p.rglob('*'):
-            if i.suffix in ['.py', 'md', 'txt']:
+            if i.suffix in ['.py', '.md', '.txt']:
                 FILES_CONTENT[f'{i}'] = i.read_text()
         return FILES_CONTENT

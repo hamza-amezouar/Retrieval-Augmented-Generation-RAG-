@@ -1,19 +1,15 @@
-from itertools import zip_longest
+from src.chunking.recursivecharactertextsplitter import RecursiveCharacterTextSplitter
+from src.chunking.fixsizestrategy import FixSize
+from src.db.data_extractor import Read_Data_base
+from pathlib import Path
 
-from src.chunking.recursivecharactertextsplitter import RecursiveCharacterTextSplitte
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-
-
-with open('/home/hamezoua/rag/text.txt', 'r') as f:
-    text = f.read()
-
-langchain_lang = RecursiveCharacterTextSplitter(chunk_size=6, add_start_index=True, chunk_overlap=0)
-langchain_result = langchain_lang.create_documents([text], )
-
-my_lang = RecursiveCharacterTextSplitte(6)
-my_result = my_lang.split_text(text, ["\n\n","\n", " ", ""])
-
-# print(langchain_result)
-# exit()
-print(my_result)
+# test data 
+file_extractions = Read_Data_base('data/raw/vllm-0.10.1')
+data = file_extractions.READ_DATA_BASE()
+for k, v in data.items():
+    if Path(k).suffix == '.py':
+        print(f"python path is {k}")
+    else:
+        print(f"text path is {k}")
+        print(v)
