@@ -1,15 +1,42 @@
+from typing import List
+
 from src.chunking.recursivecharactertextsplitter import RecursiveCharacterTextSplitter
 from src.chunking.fixsizestrategy import FixSize
 from src.db.data_extractor import Read_Data_base
+from src.models import MinimalSource
 from pathlib import Path
 
+class MinimalObjectCreator:
 
-# test data 
-file_extractions = Read_Data_base('data/raw/vllm-0.10.1')
-data = file_extractions.READ_DATA_BASE()
-for k, v in data.items():
-    if Path(k).suffix == '.py':
-        print(f"python path is {k}")
-    else:
-        print(f"text path is {k}")
-        print(v)
+    def __init__(self):
+
+        self.chunks_objects: List[MinimalSource] = []
+
+    def creat_minimal_object(self, file_path, docement: list):
+
+        for d in docement:
+
+            my_object = MinimalSource(
+                file_path=file_path, content=d["content"],
+                first_character_index=d["first_character_index"],
+                last_character_index=d["last_character_index"])
+
+            self.chunks_objects.append(my_object)
+
+    def Create_chunks_and_get_minimal_objects(self, path) -> List[MinimalSource]:
+
+        file_extractions = Read_Data_base(path)
+        data = file_extractions.READ_FILES_FROM_DATA_BASE()
+        recursive_chancker = RecursiveCharacterTextSplitter()
+        fix_size_chunker = FixSize()
+
+        for file_path, content in data.items():
+
+            if Path(file_path).suffix == '.py':
+                docement = fix_size_chunker.fixsize(content, 200)
+            else:
+                docement = recursive_chancker.split_text(content, 100)
+            self.creat_minimal_object(file_path, docement)
+
+        return self.chunks_objects
+

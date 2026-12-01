@@ -5,7 +5,7 @@ class Read_Data_base:
     def __init__(self, PATH):
         self.PATH = PATH
 
-    def READ_DATA_BASE(self) -> dict[str, str]:
+    def READ_FILES_FROM_DATA_BASE(self) -> dict[str, str]:
         p = Path(self.PATH)
         FILES_CONTENT = {}
         for i in p.rglob('*'):
