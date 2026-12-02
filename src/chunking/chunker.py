@@ -23,9 +23,9 @@ class MinimalObjectCreator:
 
             self.chunks_objects.append(my_object)
 
-    def Create_chunks_and_get_minimal_objects(self, path) -> List[MinimalSource]:
+    def Create_chunks_and_get_minimal_objects(self, max_chunk_size: int, data_directory: str) -> List[MinimalSource]:
 
-        file_extractions = Read_Data_base(path)
+        file_extractions = Read_Data_base(data_directory)
         data = file_extractions.READ_FILES_FROM_DATA_BASE()
         recursive_chancker = RecursiveCharacterTextSplitter()
         fix_size_chunker = FixSize()
@@ -33,9 +33,9 @@ class MinimalObjectCreator:
         for file_path, content in data.items():
 
             if Path(file_path).suffix == '.py':
-                docement = fix_size_chunker.fixsize(content, 200)
+                docement = fix_size_chunker.fixsize(content, max_chunk_size)
             else:
-                docement = recursive_chancker.split_text(content, 100)
+                docement = recursive_chancker.split_text(content, max_chunk_size)
             self.creat_minimal_object(file_path, docement)
 
         return self.chunks_objects

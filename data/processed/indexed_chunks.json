@@ -1,0 +1,64 @@
+[
+    {
+        "source": {
+            "file_path": "test/test.txt",
+            "content": "hello hello hello my name is ",
+            "first_character_index": 0,
+            "last_character_index": 28
+        },
+        "tokens": {
+            "hello": 3,
+            "my": 1,
+            "name": 1,
+            "is": 1
+        },
+        "document_length": 4
+    },
+    {
+        "source": {
+            "file_path": "test/test.txt",
+            "content": "hamza and i study at 1337 in ",
+            "first_character_index": 29,
+            "last_character_index": 57
+        },
+        "tokens": {
+            "hamza": 1,
+            "and": 1,
+            "i": 1,
+            "study": 1,
+            "at": 1,
+            "1337": 1,
+            "in": 1
+        },
+        "document_length": 7
+    },
+    {
+        "source": {
+            "file_path": "test/test.txt",
+            "content": "rabat hello hamza how are you ",
+            "first_character_index": 58,
+            "last_character_index": 87
+        },
+        "tokens": {
+            "rabat": 1,
+            "hello": 1,
+            "hamza": 1,
+            "how": 1,
+            "are": 1,
+            "you": 1
+        },
+        "document_length": 6
+    },
+    {
+        "source": {
+            "file_path": "test/test.txt",
+            "content": "hello",
+            "first_character_index": 88,
+            "last_character_index": 92
+        },
+        "tokens": {
+            "hello": 1
+        },
+        "document_length": 1
+    }
+]

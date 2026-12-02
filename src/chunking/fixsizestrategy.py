@@ -3,12 +3,10 @@ class FixSize():
     def insert_indexes(self, merged_chunks: list):
         index = 0
         temp_content = ""
-        temp_chunk = ""
         final_chunks = []
         for chunk in merged_chunks:
             docement = {}
             temp_content += chunk
-            temp_chunk = chunk
             docement["content"] = chunk
             docement["first_character_index"] = index 
             docement["last_character_index"] = len(temp_content) - 1

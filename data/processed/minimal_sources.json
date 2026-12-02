@@ -1,0 +1,26 @@
+[
+    {
+        "file_path": "test/test.txt",
+        "content": "hello hello hello my name is ",
+        "first_character_index": 0,
+        "last_character_index": 28
+    },
+    {
+        "file_path": "test/test.txt",
+        "content": "hamza and i study at 1337 in ",
+        "first_character_index": 29,
+        "last_character_index": 57
+    },
+    {
+        "file_path": "test/test.txt",
+        "content": "rabat hello hamza how are you ",
+        "first_character_index": 58,
+        "last_character_index": 87
+    },
+    {
+        "file_path": "test/test.txt",
+        "content": "hello",
+        "first_character_index": 88,
+        "last_character_index": 92
+    }
+]
