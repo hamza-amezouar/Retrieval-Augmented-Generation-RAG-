@@ -1,4 +1,5 @@
 from typing import List
+from tqdm import tqdm
 
 from src.models import IndexedChunk, MinimalSource
 
@@ -17,8 +18,8 @@ class   Indexer:
     def indexed_chunks(self, chunks_objects: List[MinimalSource]):
         
         index_chunks_objects: List[IndexedChunk] = []
-        
-        for chunk_object in chunks_objects:
+        print()
+        for chunk_object in tqdm(chunks_objects, desc=f"\x1b[1m\x1b[31mIndexing\x1b[0m\x1b[0m", unit="chunk"):
             tokens = self.content_to_tokens_converter(chunk_object.content)
             index_object = IndexedChunk(source=chunk_object.__dict__, tokens=tokens, document_length=len(tokens))
             index_chunks_objects.append(index_object)

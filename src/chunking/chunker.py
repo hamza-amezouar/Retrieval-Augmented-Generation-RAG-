@@ -1,4 +1,5 @@
 from typing import List
+from tqdm import tqdm
 
 from src.chunking.recursivecharactertextsplitter import RecursiveCharacterTextSplitter
 from src.chunking.fixsizestrategy import FixSize
@@ -29,8 +30,7 @@ class MinimalObjectCreator:
         data = file_extractions.READ_FILES_FROM_DATA_BASE()
         recursive_chancker = RecursiveCharacterTextSplitter()
         fix_size_chunker = FixSize()
-
-        for file_path, content in data.items():
+        for file_path, content in tqdm(data.items(), desc=f"\x1b[1m\x1b[31mChunking\x1b[0m\x1b[0m", unit="file"):
 
             if Path(file_path).suffix == '.py':
                 docement = fix_size_chunker.fixsize(content, max_chunk_size)
