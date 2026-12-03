@@ -5,7 +5,6 @@ from src.models import BM25Metadata, IndexedChunk
 
 
 class Bm25_Indexer:
-
     def bm25_indexer(self, indexed_chunks: List[IndexedChunk]) -> BM25Metadata:
 
         if not indexed_chunks:
@@ -13,21 +12,21 @@ class Bm25_Indexer:
 
         document_frequency = Counter()
         document_length = 0
-
         for chunk in indexed_chunks:
-           document_frequency.update(set(chunk.tokens))
-           document_length += sum(chunk.tokens.values())
+            document_frequency.update(set(chunk.tokens))
+            document_length += sum(chunk.tokens.values())
 
         avgdl = document_length / len(indexed_chunks)
         return BM25Metadata(
             total_documents=len(indexed_chunks),
             average_document_length=avgdl,
-            document_frequency=dict(document_frequency)
-            )
+            document_frequency=dict(document_frequency),
+        )
 
     def bm25_idf(self, bm25_meta_data: BM25Metadata):
         idf_of_tokens = {}
         for token, df in bm25_meta_data.document_frequency.items():
-            idf_token = ln(1 + (bm25_meta_data.total_documents - df + 0.5) / (df + 0.5) )
+            idf_token = ln(1 + (
+                bm25_meta_data.total_documents - df + 0.5) / (df + 0.5))
             idf_of_tokens[token] = idf_token
         return idf_of_tokens

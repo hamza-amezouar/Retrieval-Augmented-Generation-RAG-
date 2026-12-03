@@ -219,7 +219,7 @@ class BlockPool:
             prev_block=prev_block,
             token_ids=token_ids,
             block_size=block_size,
-            allocator=block._allocator,  # type: ignore[attr-defined] 
+            allocator=block._allocator,  # type: ignore[attr-defined]
             block_id=physical_block_id,
             extra_hash=extra_hash)
         block.pool_id = pool_id  # type: ignore[attr-defined]

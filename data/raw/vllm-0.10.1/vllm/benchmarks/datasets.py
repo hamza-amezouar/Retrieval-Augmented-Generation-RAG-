@@ -456,9 +456,9 @@ class ShareGPTDataset(BenchmarkDataset):
                                      is not None):
                 continue
             # TODO: Also support ShareGPT4Video.
-            if image_path := entry.get("image"): 
-                mm_content = process_image(image_path) 
-            else: 
+            if image_path := entry.get("image"):
+                mm_content = process_image(image_path)
+            else:
                 mm_content = None
             if enable_multimodal_chat:
                 prompt = self.apply_multimodal_chat_transformation(
@@ -1593,7 +1593,7 @@ class MLPerfDataset(HuggingFaceDataset):
 
 
 class PrefixRepetitionRandomDataset(BenchmarkDataset):
-    # Default values copied from benchmark_serving.py for the repeated prefix 
+    # Default values copied from benchmark_serving.py for the repeated prefix
     # dataset.
     DEFAULT_PREFIX_LEN = 256
     DEFAULT_SUFFIX_LEN = 256

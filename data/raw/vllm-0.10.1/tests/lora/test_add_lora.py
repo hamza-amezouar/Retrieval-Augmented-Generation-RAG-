@@ -43,7 +43,7 @@ async def requests_processing_time(llm,
         lora_int_id = lora_request.lora_int_id
         generator = llm.generate(
             prompt=TextPrompt(prompt=f"hello {lora_int_id}",
-                              multi_modal_data=None),  # type: ignore 
+                              multi_modal_data=None),  # type: ignore
             sampling_params=sampling_params,
             lora_request=lora_request,
             request_id=f"test{lora_int_id}")

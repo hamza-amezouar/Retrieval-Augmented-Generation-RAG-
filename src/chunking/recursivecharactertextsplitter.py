@@ -24,14 +24,16 @@ class RecursiveCharacterTextSplitter:
             return [text]
         best_chunks = []
         current_sep = self.get_separator(separators)
-        
+
         if current_sep:
             new_separator = separators.copy()
             new_separator.remove(current_sep)
             all_chunks = self.ft_splitter(text, current_sep)
             for chunk in all_chunks:
                 if len(chunk) > max_size:
-                    best_chunks.extend(self.cut_text_to_chunks(chunk, new_separator, max_size))
+                    best_chunks.extend(
+                        self.cut_text_to_chunks(chunk, new_separator, max_size)
+                    )
                 else:
                     best_chunks.append(chunk)
         else:
@@ -66,12 +68,11 @@ class RecursiveCharacterTextSplitter:
             docement = {}
             temp_content += chunk
             docement["content"] = chunk
-            docement["first_character_index"] = index 
+            docement["first_character_index"] = index
             docement["last_character_index"] = len(temp_content) - 1
             index = len(temp_content)
             final_chunks.append(docement)
         return final_chunks
-
 
     def split_text(self, text, max_size):
         separators = ["\n\n", "\n", " ", ""]
