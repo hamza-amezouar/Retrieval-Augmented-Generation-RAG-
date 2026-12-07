@@ -1,9 +1,12 @@
 from src.chunking.chunker import MinimalObjectCreator
 from src.indexing.indexer import Indexer
 from src.indexing.bm25_indexer import Bm25_Indexer
+from src.indexing.inverted_indexing import InvertedIndex
+from src.retrieval.scoring.bm25_scorer import BM25Scorer
 import fire
 import json
 import os
+
 
 
 class Main:
@@ -28,6 +31,8 @@ class Main:
         bm25_indexer = Bm25_Indexer()
         bm25_metadata = bm25_indexer.bm25_indexer(indexed_chunks)
         bm25_idf = bm25_indexer.bm25_idf(bm25_metadata)
+        inverted_index_object = InvertedIndex()
+        inverted_index_data = inverted_index_object.inverted_index(bm25_metadata.document_frequency, indexed_chunks)
 
         os.makedirs(folder, exist_ok=True)
         self.write_data_in_file(
@@ -42,13 +47,21 @@ class Main:
             "data/processed/bm25_metadata.json",
             bm25_metadata.model_dump(mode="json")
         )
+        self.write_data_in_file(
+            "data/processed/inverted_index.json",
+            inverted_index_data
+        )
+        
         self.write_data_in_file("data/processed/idf_scores.json", bm25_idf)
         print(
             f"\n\x1b[1m\x1b[33m"
             f"Ingestion Complet! Indexed {len(indexed_chunks)} "
-            "chunks under\x1b[32m {folder}\x1b[0m \x1b[22m"
+            f"chunks under\x1b[32m {folder}\x1b[0m \x1b[22m"
         )
-
+    def search(self, query: str, k: int):
+        bm25_score = BM25Scorer()
+        top_k = bm25_score.calculate_chunk_score(query, k)
+        
 
 if __name__ == "__main__":
     main = Main()
