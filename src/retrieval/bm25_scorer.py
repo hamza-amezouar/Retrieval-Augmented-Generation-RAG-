@@ -51,6 +51,9 @@ class BM25Scorer:
                 else:
                     scores[index] = idf * (tf * (1.5 + 1) / (tf + 1.5 * (1 - 0.75 + 0.75 * (dl / avdl))))
 
-        top_scores = [item[0] for item in sorted(scores.items(), key=lambda item: item[1], reverse=True)[:top_k]]
+        top_score = [item[0] for item in sorted(scores.items(), key=lambda item: item[1], reverse=True)[:top_k]]
+
+        top_scores = []
+        for index in top_score:
+            top_scores.append(indexed_chunks[int(index)]["source"])
         return top_scores
-        

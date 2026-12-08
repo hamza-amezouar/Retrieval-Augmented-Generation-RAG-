@@ -1,8 +1,12 @@
+from tqdm import tqdm
+
 from src.chunking.chunker import MinimalObjectCreator
 from src.indexing.indexer import Indexer
 from src.indexing.bm25_indexer import Bm25_Indexer
 from src.indexing.inverted_indexing import InvertedIndex
-from src.retrieval.scoring.bm25_scorer import BM25Scorer
+from src.retrieval.bm25_scorer import BM25Scorer
+from src.augmentation.context_augmenter import ContextAugmenter
+from src.generation.load_model import QwenGenerator
 import fire
 import json
 import os
@@ -35,10 +39,7 @@ class Main:
         inverted_index_data = inverted_index_object.inverted_index(bm25_metadata.document_frequency, indexed_chunks)
 
         os.makedirs(folder, exist_ok=True)
-        self.write_data_in_file(
-            "data/processed/minimal_sources.json",
-            self.minimal_object_converter(minimal_sources),
-        )
+
         self.write_data_in_file(
             "data/processed/indexed_chunks.json",
             self.minimal_object_converter(indexed_chunks),
@@ -61,6 +62,20 @@ class Main:
     def search(self, query: str, k: int):
         bm25_score = BM25Scorer()
         top_k = bm25_score.calculate_chunk_score(query, k)
+        for k in top_k:
+            file_path = k["file_path"]
+            start_index = k["first_character_index"]
+            last_index = k["last_character_index"]
+            print(f'{file_path} [{start_index}, {last_index}]')
+
+    def answer(self, query: str, k: int):
+        context_args = ContextAugmenter()
+        generate_response_model = QwenGenerator()
+        prompt = context_args.context_augmenter(query, k)
+        response = generate_response_model.generate_response(prompt)
+        print(f"\nanswer:\n{response}\n")
+
+
         
 
 if __name__ == "__main__":
