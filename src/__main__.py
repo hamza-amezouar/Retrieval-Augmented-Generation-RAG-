@@ -1,12 +1,11 @@
 from tqdm import tqdm
 
+# from src.augmentation.context_augmenter import ContextAugmenter
+# from src.generation.load_model import QwenGenerator
 from src.chunking.chunker import MinimalObjectCreator
 from src.indexing.indexer import Indexer
-from src.indexing.bm25_indexer import Bm25_Indexer
-from src.indexing.inverted_indexing import InvertedIndex
-from src.retrieval.bm25_scorer import BM25Scorer
-from src.augmentation.context_augmenter import ContextAugmenter
-from src.generation.load_model import QwenGenerator
+from src.indexing.bm25_scorer import BM25Scorer
+from src.retrieval.bm25_top_k import BM25Top_k
 import fire
 import json
 import os
@@ -32,46 +31,24 @@ class Main:
         )
         indexer = Indexer()
         indexed_chunks = indexer.indexed_chunks(minimal_sources)
-        bm25_indexer = Bm25_Indexer()
-        bm25_metadata = bm25_indexer.bm25_indexer(indexed_chunks)
-        bm25_idf = bm25_indexer.bm25_idf(bm25_metadata)
-        inverted_index_object = InvertedIndex()
-        inverted_index_data = inverted_index_object.inverted_index(bm25_metadata.document_frequency, indexed_chunks)
 
+
+        bm25_scorer = BM25Scorer()
         os.makedirs(folder, exist_ok=True)
+        bm_25_score = bm25_scorer.bm25_scorer(indexed_chunks)
+        self.write_data_in_file("data/processed/bm25_score.json", bm_25_score)
+        self.write_data_in_file("data/processed/minimal_source.json", self.minimal_object_converter(minimal_sources))
 
-        self.write_data_in_file(
-            "data/processed/indexed_chunks.json",
-            self.minimal_object_converter(indexed_chunks),
-        )
-        self.write_data_in_file(
-            "data/processed/bm25_metadata.json",
-            bm25_metadata.model_dump(mode="json")
-        )
-        self.write_data_in_file(
-            "data/processed/inverted_index.json",
-            inverted_index_data
-        )
-        
-        self.write_data_in_file("data/processed/idf_scores.json", bm25_idf)
-        print(
-            f"\n\x1b[1m\x1b[33m"
-            f"Ingestion Complet! Indexed {len(indexed_chunks)} "
-            f"chunks under\x1b[32m {folder}\x1b[0m \x1b[22m"
-        )
     def search(self, query: str, k: int):
-        bm25_score = BM25Scorer()
+        bm25_score = BM25Top_k()
         top_k = bm25_score.calculate_chunk_score(query, k)
         for k in top_k:
-            file_path = k["file_path"]
-            start_index = k["first_character_index"]
-            last_index = k["last_character_index"]
-            print(f'{file_path} [{start_index}, {last_index}]')
+            print(f'{k.file_path} [{k.first_character_index}, {k.last_character_index}]')
 
     def answer(self, query: str, k: int):
         context_args = ContextAugmenter()
-        generate_response_model = QwenGenerator()
         prompt = context_args.context_augmenter(query, k)
+        generate_response_model = QwenGenerator()
         response = generate_response_model.generate_response(prompt)
         print(f"\nanswer:\n{response}\n")
 

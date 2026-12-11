@@ -1,4 +1,4 @@
-from src.retrieval.bm25_scorer import BM25Scorer
+from src.retrieval.bm25_top_k import BM25Top_k
 class ContextAugmenter:
     def build_augmented_prompt(self, query, top_k):
         context = []

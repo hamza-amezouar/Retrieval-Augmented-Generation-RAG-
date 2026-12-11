@@ -54,7 +54,7 @@ class ScaledMMLinearKernel(ABC):
             self, layer: torch.nn.Module) -> tuple[
                 torch.Tensor,  # weight
                 torch.Tensor,  # weight_scale
-                Optional[torch.Tensor],  # input_scale,
+                Optional[torch.Tensor],  # input_scale, 
                 Optional[torch.Tensor],  # input_zp
                 Optional[torch.Tensor],  # azp_adj
             ]:

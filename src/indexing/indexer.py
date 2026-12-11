@@ -5,13 +5,56 @@ from src.models import IndexedChunk, MinimalSource
 
 
 class Indexer:
+    def fillter_tokens(self, all_chunks: list):
+        stop_words = {
+                "i", "me", "my", "may", "myself", "we", "our", "ours", "ourselves",
+                "you", "your", "yours", "yourself", "yourselves",
+                "he", "him", "his", "himself",
+                "she", "her", "hers", "herself",
+                "it", "its", "itself",
+                "they", "them", "their", "theirs", "themselves",
+                "what", "which", "who", "whom",
+                "this", "that", "these", "those",
+                "am", "is", "are", "was", "were", "be", "been", "being",
+                "have", "has", "had", "having",
+                "do", "does", "did", "doing",
+                "a", "an", "the",
+                "and", "but", "if", "or", "because", "as", "until", "while",
+                "of", "at", "by", "for", "with", "about", "against", "between",
+                "into", "through", "during", "before", "after", "above", "below",
+                "to", "from", "up", "down", "in", "out", "on", "off", "over", "under",
+                "again", "further", "then", "once",
+                "here", "there", "when", "where", "why", "how",
+                "all", "any", "both", "each", "few", "more", "most", "other",
+                "some", "such", "no", "nor", "not", "only", "own", "same",
+                "so", "than", "too", "very",
+                "s", "t", "can", "will", "just", "don", "should", "now"
+            }
+        new_list = []
+        for token in all_chunks.copy():
+            if not token.lower() in stop_words or len(token) == 1:
+                new_list.append(token.lower())
+        return new_list
+
+    def clean_data(self, text:str):
+        res = ""
+
+        for char in text:
+            if char.isalnum():
+                res += char
+            else:
+                res += " "
+        return res
+
     def content_to_tokens_converter(self, content: str) -> List:
         if not content:
             return []
-        all_chunks = content.split()
+        content = self.clean_data(content)
+        all_tokens = content.split()
+        new_tokens = self.fillter_tokens(all_tokens)
         tokens = {}
-        for chunk in all_chunks:
-            tokens[chunk] = all_chunks.count(chunk)
+        for chunk in new_tokens:
+            tokens[chunk] = new_tokens.count(chunk)
         return tokens
 
     def indexed_chunks(self, chunks_objects: List[MinimalSource]):
@@ -30,3 +73,4 @@ class Indexer:
             )
             index_chunks_objects.append(index_object)
         return index_chunks_objects
+

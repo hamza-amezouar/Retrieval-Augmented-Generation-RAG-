@@ -3,7 +3,7 @@ from tqdm import tqdm
 
 from src.chunking.recursivecharactertextsplitter \
     import RecursiveCharacterTextSplitter
-from src.chunking.fixsizestrategy import FixSize
+from src.chunking.fix_size_strategy import FixSize
 from src.db.data_extractor import Read_Data_base
 from src.models import MinimalSource
 from pathlib import Path
