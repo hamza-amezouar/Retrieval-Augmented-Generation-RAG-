@@ -3,7 +3,7 @@ class ContextAugmenter:
     def build_augmented_prompt(self, query, top_k):
         context = []
         for k in top_k:
-            context.append(k["content"])
+            context.append(k.content)
 
         return (
             "You are an AI assistant operating within a Retrieval-Augmented Generation (RAG) system.\n"
@@ -30,7 +30,7 @@ class ContextAugmenter:
 
             "Answer\n")
     def context_augmenter(self, query: str, k: int):
-        bm25_score = BM25Scorer()
+        bm25_score = BM25Top_k()
         top_k = bm25_score.calculate_chunk_score(query, k)
         return self.build_augmented_prompt(query, top_k)
 

@@ -1,5 +1,6 @@
 import json
 from typing import Dict, List
+from pathlib import Path
 
 from tqdm import tqdm
 from src.models import MinimalSearchResults, MinimalSource, StudentSearchResults
@@ -76,19 +77,25 @@ class BM25Top_k:
 
     def calculate_database_score(self, dataset_path, save_directory, top_k):
 
+
+        path = Path(dataset_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"File does not exist: {path}")
+
         try:
             with open(dataset_path, "r")as f:
                 dataset = json.load(f)
-        except FileNotFoundError:
-            return f"file not found error {dataset_path}"
 
-        with open("data/processed/bm25_score.json", "r")as f:
-            bm25_metadata = json.load(f)
+            with open("data/processed/bm25_score.json", "r")as f:
+                bm25_metadata = json.load(f)
 
-        with open("data/processed/minimal_source.json", "r")as f:
-            minimalsource = json.load(f)
+            with open("data/processed/minimal_source.json", "r")as f:
+                minimalsource = json.load(f)
+        except FileNotFoundError as e:
+            print(e)
+
         minimal_search_results = []
-        for data in tqdm(dataset["rag_questions"]):
+        for data in tqdm(dataset["search_results"]):
             scores = {}
             question = data["question"]
             question_id = data["question_id"]
@@ -117,12 +124,7 @@ class BM25Top_k:
         try:
             with open(save_directory, "w")as f:
                 json.dump(student_search_results_object.model_dump(), f, indent=4)
-        except FileNotFoundError:
+        except FileNotFoundError: 
             return f"file not found error {save_directory}"
 
 
-obj = BM25Top_k()
-print(obj.calculate_database_score(
-    "data/datasets_public/public/UnansweredQuestions/dataset_docs_public.json",
-    "data/output/search_results/UnansweredQuestions/dataset_docs_public.json",
-      10))

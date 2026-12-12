@@ -63,7 +63,7 @@ class Indexer:
         print()
         for chunk_object in tqdm(
             chunks_objects,
-            desc="\x1b[1m\x1b[31mIndexing\x1b[0m\x1b[0m",
+            desc="\x1b[1m\x1b[31mTokenizing\x1b[0m\x1b[0m",
             unit=" chunk"
         ):
             tokens = self.content_to_tokens_converter(chunk_object.content)
