@@ -3,6 +3,7 @@ from src.chunking.chunker import MinimalObjectCreator
 from src.indexing.indexer import Indexer
 from src.indexing.bm25_scorer import BM25Scorer
 from src.retrieval.bm25_top_k import BM25Top_k
+from src.answers.answer_dataset import AnswerDataset
 import fire
 import json
 import os
@@ -80,15 +81,16 @@ class Main:
         response = generate_response_model.generate_response(prompt)
         print(f"\nanswer:\n{response}\n")
 
+    def answer_dataset(self, student_search_results_path: str, save_directory: str):
+        answer_dataset_object = AnswerDataset()
+        answer_dataset_object.answer_dataset(student_search_results_path, save_directory)
 
-        
+
+
 
 if __name__ == "__main__":
     main = Main()
-    try:
-        fire.Fire(main)
-    except Exception as e:
-        print("ddd")
+    fire.Fire(main)
 
 
 

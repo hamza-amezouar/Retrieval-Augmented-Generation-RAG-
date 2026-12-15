@@ -1,9 +1,10 @@
 import json
 from typing import Dict, List
 from pathlib import Path
+from pydantic import ValidationError
 
 from tqdm import tqdm
-from src.models import MinimalSearchResults, MinimalSource, StudentSearchResults
+from src.models import MinimalSearchResults, MinimalSource, RagDataset, StudentSearchResults
 class BM25Top_k:
 
     def tokenizer_query(self, query: str):
@@ -68,9 +69,13 @@ class BM25Top_k:
 
         best_k = [int(k) for k, v in sorted(scores.items(), key=lambda item: item[1], reverse=True)[:top_k]]
         best_minimal_sources = []
-        for index in best_k:
-             minimal_object = MinimalSource(**minimalsource[index])
-             best_minimal_sources.append(minimal_object)
+        try:
+            for index in best_k:
+                 minimal_object = MinimalSource(**minimalsource[index])
+                 best_minimal_sources.append(minimal_object)
+        except ValidationError as e:
+            print(f"{e.errors()}")
+            exit(1)
         
              
         return best_minimal_sources
@@ -86,6 +91,7 @@ class BM25Top_k:
             with open(dataset_path, "r")as f:
                 dataset = json.load(f)
 
+
             with open("data/processed/bm25_score.json", "r")as f:
                 bm25_metadata = json.load(f)
 
@@ -93,16 +99,23 @@ class BM25Top_k:
                 minimalsource = json.load(f)
         except FileNotFoundError as e:
             print(e)
+            exit(1)
+
+        try:
+            dataset_obj = RagDataset(**dataset)
+        except ValidationError as e:
+            print(f"{e.errors()[0]['loc']}: {e.errors()[0]['msg']}")
+            exit(1)
 
         minimal_search_results = []
-        for data in tqdm(dataset["search_results"]):
+        for data in tqdm(dataset_obj.rag_questions):
             scores = {}
-            question = data["question"]
-            question_id = data["question_id"]
+            question = data.question
+            question_id = data.question_id
             tokens = self.tokenizer_query(question)
             for token in tokens:
-                for index, data in bm25_metadata.items():
-                    if token in data:
+                for index, value in bm25_metadata.items():
+                    if token in value:
                         if index in scores:
                             scores[index] += bm25_metadata[f"{index}"][token]
                         else:
