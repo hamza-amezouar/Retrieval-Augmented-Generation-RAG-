@@ -32,15 +32,22 @@ class MinimalObjectCreator:
 
         file_extractions = Read_Data_base(data_directory)
         data = file_extractions.READ_FILES_FROM_DATA_BASE()
+        if not data:
+            raise ValueError(
+                f"a directory '{data_directory}'"
+                "has not any files to indexing")
+
         recursive_chancker = RecursiveCharacterTextSplitter()
         fix_size_chunker = FixSize()
+
         for file_path, content in tqdm(
             data.items(),
             desc="\x1b[1m\x1b[31mChunking\x1b[0m\x1b[0m",
-            unit=" file"
-        ):
+                unit=" file"):
+
             if Path(file_path).suffix == ".py":
                 docement = fix_size_chunker.fixsize(content, max_chunk_size)
+
             else:
                 docement = recursive_chancker.split_text(
                     content,

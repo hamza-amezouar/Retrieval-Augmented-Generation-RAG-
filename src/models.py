@@ -11,8 +11,6 @@ class MinimalSource(BaseModel):
     content: str = ""
 
 
-
-
 class IndexedChunk(BaseModel):
     source: dict
     tokens: dict[str, int]
@@ -24,6 +22,7 @@ class BM25Metadata(BaseModel):
     average_document_length: float
     document_frequency: dict[str, int]
 
+
 class MinimalSearchResults(BaseModel):
     question_id: str
     question: str
@@ -31,8 +30,7 @@ class MinimalSearchResults(BaseModel):
 
 
 class UnansweredQuestion(BaseModel):
-    question_id: str = Field(default_factory=lambda:
-    str(uuid.uuid4()))
+    question_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     question: str
 
 
@@ -49,10 +47,11 @@ class StudentSearchResults(BaseModel):
     search_results: List[MinimalSearchResults]
     k: int
 
+
 class MinimalAnswer(MinimalSearchResults):
     answer: str
+
 
 class StudentSearchResultsAndAnswer(BaseModel):
     search_results: List[MinimalAnswer]
     k: int
-
