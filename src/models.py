@@ -1,7 +1,13 @@
-from typing import List
+from typing import List, TypedDict
 import uuid
 
 from pydantic import BaseModel, Field
+
+
+class ChunkData(TypedDict):
+    content: str
+    first_character_index: int
+    last_character_index: int
 
 
 class MinimalSource(BaseModel):

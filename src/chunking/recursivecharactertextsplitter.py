@@ -1,4 +1,5 @@
-from typing import Dict, List
+from typing import List
+from src.models import ChunkData
 
 
 class RecursiveCharacterTextSplitter:
@@ -52,7 +53,7 @@ class RecursiveCharacterTextSplitter:
     def cut_text_to_chunks(
             self, text: str,
             separators: List[str],
-            max_size: int):
+            max_size: int) -> List[str]:
 
         """Split text while preserving separator occurrences.
 
@@ -92,8 +93,8 @@ class RecursiveCharacterTextSplitter:
         return best_chunks
 
     def merge_chunks(
-            self, chunks: list,
-            max_size):
+            self, chunks: List[str],
+            max_size: int) -> List[str]:
 
         """Merge adjacent chunks without exceeding the size limit.
 
@@ -105,7 +106,7 @@ class RecursiveCharacterTextSplitter:
             list[str]: Merged chunks preserving the original text order.
         """
 
-        merged_chunks = []
+        merged_chunks: List[str] = []
         current_chunks = ""
         for chunk in chunks:
             if len(current_chunks) + len(chunk) <= max_size:
@@ -119,7 +120,7 @@ class RecursiveCharacterTextSplitter:
 
     def insert_indexes(
             self, merged_chunks: list
-            ) -> List[Dict[str, str | int]]:
+            ) -> List[ChunkData]:
 
         """Assign original character positions to consecutive chunks.
 
@@ -133,21 +134,26 @@ class RecursiveCharacterTextSplitter:
 
         index = 0
         temp_content = ""
-        final_chunks = []
+        final_chunks: List[ChunkData] = []
+
         for chunk in merged_chunks:
-            docement = {}
+
             temp_content += chunk
-            docement["content"] = chunk
-            docement["first_character_index"] = index
-            docement["last_character_index"] = len(temp_content) - 1
+
+            docement: ChunkData = {
+                "content": chunk,
+                "first_character_index": index,
+                "last_character_index": len(temp_content) - 1
+                }
             index = len(temp_content)
             final_chunks.append(docement)
+
         return final_chunks
 
     def split_text(
             self, text: str,
             max_size: int
-            ) -> List[Dict[str, str | int]]:
+            ) -> List[ChunkData]:
 
         """Split text into indexed, size-constrained chunks.
 

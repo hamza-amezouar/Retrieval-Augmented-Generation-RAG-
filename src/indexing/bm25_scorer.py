@@ -1,13 +1,20 @@
+from typing import Dict, List
+
+from src.models import BM25Metadata, IndexedChunk
 from src.indexing.bm25_indexer import Bm25_Indexer
 
 
 class BM25Scorer:
-    def bm25_scorer(self, indexed_chunks):
-        bm25_indexer = Bm25_Indexer()
-        bm25_metadata = bm25_indexer.bm25_indexer(indexed_chunks)
-        bm25_idf = bm25_indexer.bm25_idf(bm25_metadata)
+    def bm25_scorer(
+            self,
+            indexed_chunks: List[IndexedChunk]) -> Dict[int, Dict[str, float]]:
+
+        bm25_indexer: Bm25_Indexer = Bm25_Indexer()
+        bm25_metadata: BM25Metadata = bm25_indexer.bm25_indexer(indexed_chunks)
+        bm25_idf: Dict[str, float] = bm25_indexer.bm25_idf(bm25_metadata)
+
         i = 0
-        bm25_scores = {}
+        bm25_scores: Dict[int, Dict[str, float]] = {}
         avgdl = bm25_metadata.average_document_length
         for index_chunck in indexed_chunks:
             dl = index_chunck.document_length
