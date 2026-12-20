@@ -5,7 +5,30 @@ from src.models import BM25Metadata, IndexedChunk
 
 
 class Bm25_Indexer:
+
+    """Build BM25 metadata and calculate inverse document frequency scores.
+
+    Provides functionality for generating corpus-level BM25 statistics
+    and computing IDF scores for tokens across indexed documents.
+    """
+
     def bm25_indexer(self, indexed_chunks: List[IndexedChunk]) -> BM25Metadata:
+
+        """Generate BM25 metadata from indexed chunks.
+        Calculates the total number of documents, average document length,
+        and document frequency for each unique token in the corpus.
+
+        Args:
+            indexed_chunks: "
+            "A list of indexed chunks containing token frequencies.
+
+        Returns:
+            BM25Metadata containing the corpus-level statistics required
+            for BM25 scoring.
+
+        Raises:
+            ValueError: If the indexed chunks list is empty.
+        """
 
         if not indexed_chunks:
             raise ValueError("Cannot build BM25 metadata from an empty corpus")
@@ -24,6 +47,20 @@ class Bm25_Indexer:
         )
 
     def bm25_idf(self, bm25_meta_data: BM25Metadata) -> Dict[str, float]:
+
+        """Calculate inverse document frequency scores for corpus tokens.
+
+        Computes the IDF score of each token using its document frequency
+        and the total number of documents in the corpus.
+
+        Args:
+            bm25_meta_data: BM25 metadata containing document frequencies
+                and the total number of documents.
+
+        Returns:
+            A dictionary mapping each token to its IDF score.
+        """
+
         idf_of_tokens: Dict[str, float] = {}
         for token, df in bm25_meta_data.document_frequency.items():
             idf_token = ln(1 + (

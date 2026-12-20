@@ -3,13 +3,14 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 
 class QwenGenerator:
     def __init__(self, model_name: str = "Qwen/Qwen3-0.6B"):
+
         self.model_name = model_name
         self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
         self.model = AutoModelForCausalLM.from_pretrained(
             self.model_name,
             torch_dtype="auto", device_map="auto")
 
-    def generate_response(self, prompt):
+    def generate_response(self, prompt: str) -> str:
 
         if not isinstance(prompt, str):
             raise TypeError(

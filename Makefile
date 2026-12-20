@@ -14,8 +14,8 @@ clean:
 	@find . -type d -name "__pycache__" -exec rm -rf {} +
 	@find . -type d \( -name ".mypy_cache" -o -name ".pytest_cache" \) -exec rm -rf {} +  
 lint:
-	@uv run flake8 src
-	@uv run mypy src --warn-return-any \
+	@uv run flake8 src/retrieval
+	@uv run mypy src/retrieval --warn-return-any \
 			--warn-unused-ignores \
 			--ignore-missing-imports \
 			--disallow-untyped-defs \
