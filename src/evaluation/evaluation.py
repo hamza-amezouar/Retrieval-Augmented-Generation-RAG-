@@ -71,25 +71,27 @@ class Evaluate:
 
         if "code" in dataset_result:
             if recall["recall@5"] >= 50:
-                print("\n\x1b[1m\x1b[32mStudent data is valid: \
-                      True\x1b[0m\x1b[0m")
+                print("\n\x1b[1m\x1b[32mStudent data is valid: "
+                      "True\x1b[0m\x1b[0m")
         elif "docs" in dataset_result:
             if recall["recall@5"] >= 80:
-                print("\n\x1b[1m\x1b[32mStudent data is valid:\
-                       True\x1b[0m\x1b[0m")
+                print("\n\x1b[1m\x1b[32mStudent data is valid:"
+                      "True\x1b[0m\x1b[0m")
         else:
-            print("\x1b[1m\x1b[31mStudent data is invalid: \
-                  False\x1b[0m\x1b[0m")
+            print("\x1b[1m\x1b[31mStudent data is invalid: "
+                  "False\x1b[0m\x1b[0m")
 
-        print(f"\x1b[1m\x1b[34mTotale number of questions: \
-              {len(dataset.rag_questions)}\x1b[1m\x1b[0m")
-        print(f"\x1b[1m\x1b[34mTotale number of questions: \
-              {len(student_result.search_results)}\n\n\x1b[1m\x1b[0m")
+        print("\x1b[1m\x1b[34mTotale number of questions: "
+              f"{len(dataset.rag_questions)}\x1b[1m\x1b[0m")
+
+        print("\x1b[1m\x1b[34mTotale number of questions: "
+              f"{len(student_result.search_results)}\n\n\x1b[1m\x1b[0m")
         print("\x1b[1m\x1b[33mEvaluation Result\x1b[0m\x1b[0m")
         print("==========================================")
         for k, v in recall.items():
             print(f"\x1b[1m\x1b[34m{k}: {v / len(dataset.rag_questions):.3f} "
-                  f"({v * 100 / len(dataset.rag_questions):.1f}%)\x1b[0m\x1b[0m")
+                  f"({v * 100 / len(dataset.rag_questions):.1f}"
+                  "%)\x1b[0m\x1b[0m")
 
 
 obj = Evaluate()
