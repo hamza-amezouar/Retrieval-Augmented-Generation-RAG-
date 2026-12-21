@@ -4,18 +4,19 @@ from src.models import RagDataset, StudentSearchResults
 
 class Evaluate:
 
-    def get_data_from_dataset(self, dataset):
-        for data in dataset.rag_questions:
+    def get_data_from_student_result(self, student_result):
+        for data in student_result.search_results:
             yield {"question_id": data.question_id,
-                   "sources": data.sources}
+                   "retrieved_sources": data.retrieved_sources}
 
-    def get_student_data_by_id(self, question_id: str, student_dataset):
-        sources = next((source.retrieved_sources
-                       for source in student_dataset.search_results
+    def get_dataset_by_id(self, question_id: str, dataset):
+        sources = next((source.sources
+                       for source in dataset.rag_questions
                        if source.question_id == question_id), None)
         return sources
 
     def is_overlap_definded(self, student_sources, dataset):
+        answer_valid = 0
         for student_source in student_sources:
             if student_source.file_path == dataset.file_path:
                 student_first_chracter = student_source.first_character_index
@@ -32,8 +33,9 @@ class Evaluate:
                     (student_last_chracter - student_first_chracter) - inter
                 overlap = inter / unoion
                 if overlap >= 0.05:
-                    return True
-        return False
+                    answer_valid += 1
+                    break
+        return answer_valid
 
     def run_moulinette(
             self, student_search_result_path, dataset_result):
@@ -47,27 +49,32 @@ class Evaluate:
             student_result = StudentSearchResults(**student_result_file)
 
         recall = {
-            "recall@1": 0, "recall@3": 0, "recall@5": 0, "recall@10": 0}
+            "recall@1": 0.0, "recall@3": 0.0, "recall@5": 0.0, "recall@10": 0.0}
         
         recall_indexes = {
             "recall@1": 1, "recall@3": 3, "recall@5": 5, "recall@10": 10}
 
-        dataset_generator = self.get_data_from_dataset(dataset)
+        student_generator = self.get_data_from_student_result(student_result)
         while True:
-            current_data = next(dataset_generator, None)
-            if not current_data:
+            current_student_data = next(student_generator, None)
+            if not current_student_data:
                 break
 
-            question_id = current_data["question_id"]
-            dataset_sources = current_data["sources"]
-            student_sources = self.get_student_data_by_id(
-                question_id, student_result)
+            question_id = current_student_data["question_id"]
+            student_sources = current_student_data["retrieved_sources"]
+
+            dataset_sources = self.get_dataset_by_id(
+                question_id, dataset)
+
+            if not dataset_sources:
+                raise KeyError(f"The question_id {question_id}:"
+                        "found in the student data could not be found in the original dataset.")
 
             for data in dataset_sources:
-
                 for k, index in recall_indexes.items():
-                    if self.is_overlap_definded(student_sources[:index], data):
-                        recall[k] += 1
+                    answers_valid = self.is_overlap_definded(student_sources[:index], data)
+                    if answers_valid != 0:
+                        recall[k] += len(dataset_sources) / answers_valid
 
         if "code" in dataset_result:
             if recall["recall@5"] >= 50:
@@ -96,5 +103,38 @@ class Evaluate:
 
 obj = Evaluate()
 obj.run_moulinette(
-    "data/output/search_results/dataset_code_public.json",
-    "data/datasets_public/public/AnsweredQuestions/dataset_code_public.json")
+    "data/output/search_results/dataset_docs_public.json",
+    "data/datasets_public/public/AnsweredQuestions/dataset_docs_public.json")
+
+
+
+
+
+
+# (rag) hamezoua@c2r3p5 ~/rag (main)> uv run python3 -m src.evaluation.evaluation
+
+# Student data is valid: True
+# Totale number of questions: 99
+# Totale number of questions: 99
+
+
+# Evaluation Result
+# ==========================================
+# recall@1: 0.576 (57.6%)
+# recall@3: 0.778 (77.8%)
+# recall@5: 0.828 (82.8%)
+# recall@10: 0.848 (84.8%)
+# (rag) hamezoua@c2r3p5 ~/rag (main)> uv run python3 -m src.evaluation.evaluation
+
+# Student data is valid:True
+# Totale number of questions: 100
+# Totale number of questions: 100
+
+
+# Evaluation Result
+# ==========================================
+# recall@1: 0.700 (70.0%)
+# recall@3: 0.870 (87.0%)
+# recall@5: 0.910 (91.0%)
+# recall@10: 0.980 (98.0%)
+# (rag) hamezoua@c2r3p5 ~/rag (main)> 
