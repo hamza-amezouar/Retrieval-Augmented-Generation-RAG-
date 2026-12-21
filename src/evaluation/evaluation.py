@@ -16,7 +16,6 @@ class Evaluate:
         return sources
 
     def is_overlap_definded(self, student_sources, dataset):
-        answer_valid = 0
         for student_source in student_sources:
             if student_source.file_path == dataset.file_path:
                 student_first_chracter = student_source.first_character_index
@@ -25,7 +24,7 @@ class Evaluate:
                 dataset_last_chracter = dataset.last_character_index
                 start_inter = max(
                     student_first_chracter, dataset_first_chracter)
-                end_inter = max(
+                end_inter = min(
                     student_last_chracter, dataset_last_chracter)
                 inter = end_inter - start_inter
                 unoion = (
@@ -33,9 +32,8 @@ class Evaluate:
                     (student_last_chracter - student_first_chracter) - inter
                 overlap = inter / unoion
                 if overlap >= 0.05:
-                    answer_valid += 1
-                    break
-        return answer_valid
+                    return 1
+        return 0
 
     def run_moulinette(
             self, student_search_result_path, dataset_result):
@@ -74,11 +72,11 @@ class Evaluate:
                 for k, index in recall_indexes.items():
                     answers_valid = self.is_overlap_definded(student_sources[:index], data)
                     if answers_valid != 0:
-                        recall[k] += len(dataset_sources) / answers_valid
+                        recall[k] += answers_valid / len(dataset_sources)
 
         if "code" in dataset_result:
             if recall["recall@5"] >= 50:
-                print("\n\x1b[1m\x1b[32mStudent data is valid: "
+                print("\n \x1b[1m\x1b[32mStudent data is valid: "
                       "True\x1b[0m\x1b[0m")
         elif "docs" in dataset_result:
             if recall["recall@5"] >= 80:
