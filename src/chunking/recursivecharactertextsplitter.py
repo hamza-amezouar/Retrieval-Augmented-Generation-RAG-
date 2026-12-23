@@ -168,8 +168,7 @@ class RecursiveCharacterTextSplitter:
             list[dict]: Chunks containing content, first_character_index,
                 and last_character_index.
         """
-
-        separators = ["\n\n", "\n", " ", ""]
+        separators = ["\n\n"]
         chunks_splitter = self.cut_text_to_chunks(text, separators, max_size)
         merged_chunks = self.merge_chunks(chunks_splitter, max_size)
         docemenent = self.insert_indexes(merged_chunks)
