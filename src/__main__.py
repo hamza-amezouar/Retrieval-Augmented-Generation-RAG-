@@ -92,12 +92,14 @@ class Main:
                 the data directory is empty.
         """
 
-        if max_chunk_size <= 0:
+        if not isinstance(max_chunk_size, int) or max_chunk_size <= 0:
             raise ValueError(
-                "max_chunk_size must be greater than or equal to 1")
+                "max_chunk_size must be type "
+                "int and greater than or equal to 1")
+
         if not data_directory:
             raise ValueError(
-                "data_directory must not be empty")
+                "data_directory must be str and not be empty")
 
         folder = "data/processed"
         minimal_object_creator = MinimalObjectCreator()
@@ -108,8 +110,8 @@ class Main:
         indexed_chunks = indexer.indexed_chunks(minimal_sources)
 
         bm25_scorer = BM25Scorer()
-        os.makedirs(folder, exist_ok=True)
         bm_25_score = bm25_scorer.bm25_scorer(indexed_chunks)
+        os.makedirs(folder, exist_ok=True)
 
         self.write_data_in_file(
             "data/processed/bm25_score.json", bm_25_score)
@@ -138,7 +140,7 @@ class Main:
 
         if not query:
             raise ValueError("query must not be empty")
-        if k <= 0:
+        if not isinstance(k, int) or k <= 0:
             raise ValueError("k must be greater than or equal to 1")
         bm25_score = BM25Top_k()
         top_k = bm25_score.calculate_chunk_score(query, k)
@@ -149,7 +151,7 @@ class Main:
 
     def search_dataset(
             self, dataset_path: str = "data/datasets_public/public/"
-            "UnansweredQuestions/dataset_code_public.json",
+            "UnansweredQuestions/dataset_docs_public.json",
             save_directory: str = "data/output/search_results",
             k: int = 10) -> None:
 
@@ -173,8 +175,8 @@ class Main:
             raise ValueError(
                 "dataset_path and save_directory must not be empty")
 
-        if k <= 0:
-            raise ValueError("k must be greater than or equal to 1")
+        if not isinstance(k, int) or k <= 0:
+            raise ValueError("k must be int nad greater than or equal to 1")
 
         search_dataset_object = BM25Top_k()
 
@@ -202,8 +204,8 @@ class Main:
         if not query:
             raise ValueError("query must not be empty")
 
-        if k <= 0:
-            raise ValueError("k must be greater than or equal to 1")
+        if not isinstance(k, int) or k <= 0:
+            raise ValueError("k must be int and greater than or equal to 1")
 
         from src.augmentation.context_augmenter import ContextAugmenter
         from src.generation.load_model import QwenGenerator
@@ -243,11 +245,12 @@ class Main:
             student_search_results_path, save_directory)
         print(f"Saved student_search_results_and_answer to {save_directory}")
 
-    def evaluate(self,
-                 student_search_results_path: str = "data/output/"
-                 "search_results/dataset_docs_public.json",
-                 dataset_path: str = "data/output/"
-                 "search_results/dataset_docs_public.json") -> None:
+    def evaluate(
+        self,
+        student_search_results_path: str = (
+         "data/output/search_results/dataset_docs_public.json"),
+        dataset_path: str = "data/datasets_public/public/"
+            "AnsweredQuestions/dataset_docs_public.json") -> None:
 
         """Evaluate retrieval performance against a reference dataset.
 
@@ -273,6 +276,8 @@ if __name__ == "__main__":
         fire.Fire(main)
     except (json.decoder.JSONDecodeError,
             ValueError, KeyError,
+            TypeError,
+            AttributeError,
             FileNotFoundError,
             ModuleNotFoundError
             ) as e:

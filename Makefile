@@ -1,11 +1,14 @@
 defualt_query = "What activation formats does the fused batched MoE layer return in vLLM?"
 install:
 	@uv sync
-# run:
-# 	@uv run python3 src
+run:
+	@uv run python3 -m src index
+	@uv run python3 -m src search_dataset
+	@uv run python3 -m src evaluate
+	
 
 index:
-	@uv run python3 -m src index "data/raw/vllm-0.10.1" -max_chunk_size=2000
+	@uv run python3 -m src index
 
 search:
 	@uv run python3 -m src search $(defualt_query) -k 10
@@ -25,7 +28,7 @@ debug:
 	@uv run python3 -m pdb src
 clean:
 	@find . -type d -name "__pycache__" -exec rm -rf {} +
-	@find . -type d \( -name ".mypy_cache" -o -name ".pytest_cache" \) -exec rm -rf {} +  
+	@find . -type d \( -name ".mypy_cache" -o -name ".vscode" \) -exec rm -rf {} +  
 lint:
 	@uv run flake8 src
 	@uv run mypy src --warn-return-any \

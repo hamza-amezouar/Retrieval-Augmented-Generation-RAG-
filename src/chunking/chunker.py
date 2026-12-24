@@ -50,25 +50,40 @@ class MinimalObjectCreator:
             first_character_index: int = d["first_character_index"]
             last_character_index: int = d["last_character_index"]
 
-            my_object = MinimalSource(
+            minimal_source = MinimalSource(
                 file_path=file_path,
                 content=content,
                 first_character_index=first_character_index,
                 last_character_index=last_character_index,
             )
 
-            self.chunks_objects.append(my_object)
+            self.chunks_objects.append(minimal_source)
 
     def get_minimal_objects(
         self, max_chunk_size: int,
             data_directory: str) -> List[MinimalSource]:
+
+        """Extract, chunk, and convert source files into minimal objects.
+
+        Reads supported files from the specified data directory, applies
+        fixed-size chunking to Python files and recursive character splitting
+        to other supported file types, then creates and returns the
+        corresponding MinimalSource objects.
+
+        Args:
+            max_chunk_size: The maximum allowed size for each chunk.
+            data_directory: The directory containing the source files.
+
+        Returns:
+            A list of MinimalSource objects representing the generated chunks.
+        """
 
         file_extractions = Read_Data_base(data_directory)
         data = file_extractions.READ_FILES_FROM_DATA_BASE()
 
         if not data:
             raise ValueError(
-                f"a directory '{data_directory}'"
+                f"a directory '{data_directory}' "
                 "has not any files to indexing")
 
         recursive_chancker = RecursiveCharacterTextSplitter()

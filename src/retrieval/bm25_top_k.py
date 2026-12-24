@@ -121,9 +121,21 @@ class BM25Top_k:
         with open("data/processed/bm25_score.json", "r")as f:
             bm25_metadata = json.load(f)
 
+        if not bm25_metadata:
+            raise ValueError(
+                "Cannot perform the search: the BM25 scores file \n"
+                "'data/processed/bm25_score.json' is empty. \n"
+                "Required data is missing to complete the search."
+            )
         with open("data/processed/minimal_source.json", "r")as f:
             minimalsource = json.load(f)
 
+        if not minimalsource:
+            raise ValueError(
+                "Cannot complete the search: the required source data \n"
+                "is missing. The file 'data/processed/minimal_source.json'"
+                " is empty."
+            )
         scores: Dict[str, float] = {}
         tokens = self.tokenizer_query(query)
         for token in tokens:
@@ -148,6 +160,13 @@ class BM25Top_k:
                 minimal_object = MinimalSource(**minimalsource[index])
                 best_minimal_sources.append(minimal_object)
 
+        except IndexError:
+            print(
+                "Cannot retrieve the selected chunk: \n"
+                f"the index {index} is out of range \n"
+                "for 'data/processed/minimal_source.json'. \n"
+                "The BM25 results may reference a chunk that does not exist."
+            )
         except ValidationError as e:
             print(f"{e.errors()}")
             exit(1)
